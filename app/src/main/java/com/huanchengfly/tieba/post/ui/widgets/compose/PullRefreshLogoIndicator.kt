@@ -57,16 +57,17 @@ fun PullRefreshLogoIndicator(
     modifier: Modifier = Modifier,
     backgroundColor: Color = Color.White,
     contentColor: Color = Color.Black,
+    showOnProgrammaticRefresh: Boolean = false,
 ) {
     val progress = state.progress
-    // 仅手势下拉过的刷新才展开指示器;程序性刷新(进页预载/静默刷新)不显示,
-    // 避免进入页面时顶部凭空悬一只刷新圆
+    // 仅手势下拉过的刷新或显式指定程序性刷新(如点击底部/顶部 Tab 刷新)才展开指示器;
+    // 进页预载/静默刷新不显示,避免进入页面时顶部凭空悬一只刷新圆
     var gesturePulled by remember { mutableStateOf(false) }
     LaunchedEffect(progress, refreshing) {
         if (progress > 0f) gesturePulled = true
         else if (!refreshing) gesturePulled = false
     }
-    val visible = progress > 0f || (refreshing && gesturePulled)
+    val visible = progress > 0f || (refreshing && (gesturePulled || showOnProgrammaticRefresh))
 
     AnimatedVisibility(
         visible = visible,

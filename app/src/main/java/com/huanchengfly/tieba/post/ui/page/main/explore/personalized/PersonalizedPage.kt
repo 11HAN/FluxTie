@@ -147,10 +147,20 @@ fun PersonalizedPage(
         mutableStateOf(false)
     }
 
+    var manualRefreshing by remember {
+        mutableStateOf(false)
+    }
+    LaunchedEffect(isRefreshing) {
+        if (!isRefreshing) manualRefreshing = false
+    }
+
     onGlobalEvent<GlobalEvent.Refresh>(
         filter = { it.key == "personalized" }
     ) {
-        if(!isRefreshing) viewModel.send(PersonalizedUiIntent.Refresh)
+        if (!isRefreshing) {
+            manualRefreshing = true
+            viewModel.send(PersonalizedUiIntent.Refresh)
+        }
     }
     viewModel.onEvent<PersonalizedUiEvent.RefreshSuccess> {
         refreshCount = it.count
@@ -251,7 +261,10 @@ fun PersonalizedPage(
                             )
                         )
                     },
-                    onRefresh = { viewModel.send(PersonalizedUiIntent.Refresh) },
+                    onRefresh = {
+                        manualRefreshing = true
+                        viewModel.send(PersonalizedUiIntent.Refresh)
+                    },
                     onOpenForum = { navigator.navigate(ForumPageDestination(it)) },
                     onClickUser = { navigator.navigate(UserProfilePageDestination(it.id)) }
                 )
@@ -263,6 +276,7 @@ fun PersonalizedPage(
                 modifier = Modifier.align(Alignment.TopCenter),
                 backgroundColor = ExtendedTheme.colors.pullRefreshIndicator,
                 contentColor = ExtendedTheme.colors.onPrimary,
+                showOnProgrammaticRefresh = manualRefreshing,
             )
 
             AnimatedVisibility(

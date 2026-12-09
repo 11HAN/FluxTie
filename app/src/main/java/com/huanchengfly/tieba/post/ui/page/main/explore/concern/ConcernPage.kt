@@ -10,7 +10,11 @@ import androidx.compose.material.ExperimentalMaterialApi
 import androidx.compose.material.pullrefresh.pullRefresh
 import androidx.compose.material.pullrefresh.rememberPullRefreshState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.foundation.layout.Arrangement
@@ -69,10 +73,18 @@ fun ConcernPage(
         refreshing = isRefreshing,
         onRefresh = { viewModel.send(ConcernUiIntent.Refresh) })
 
+    var manualRefreshing by remember { mutableStateOf(false) }
+    LaunchedEffect(isRefreshing) {
+        if (!isRefreshing) manualRefreshing = false
+    }
+
     onGlobalEvent<GlobalEvent.Refresh>(
         filter = { it.key == "concern" }
     ) {
-        viewModel.send(ConcernUiIntent.Refresh)
+        if (!isRefreshing) {
+            manualRefreshing = true
+            viewModel.send(ConcernUiIntent.Refresh)
+        }
     }
 
     val lazyListState = rememberLazyListState()
@@ -152,6 +164,7 @@ fun ConcernPage(
             modifier = Modifier.align(Alignment.TopCenter),
             backgroundColor = ExtendedTheme.colors.pullRefreshIndicator,
             contentColor = ExtendedTheme.colors.onPrimary,
+            showOnProgrammaticRefresh = manualRefreshing,
         )
     }
 }

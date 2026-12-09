@@ -34,7 +34,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -98,16 +100,23 @@ fun HotPage(
         viewModel.send(HotUiIntent.Load)
         viewModel.initialized = true
     }
-    onGlobalEvent<GlobalEvent.Refresh>(
-        filter = { it.key == "hot" }
-    ) {
-        viewModel.send(HotUiIntent.Load)
-    }
     val navigator = LocalNavigator.current
     val isLoading by viewModel.uiState.collectPartialAsState(
         prop1 = HotUiState::isRefreshing,
         initial = false
     )
+    var manualRefreshing by remember { mutableStateOf(false) }
+    LaunchedEffect(isLoading) {
+        if (!isLoading) manualRefreshing = false
+    }
+    onGlobalEvent<GlobalEvent.Refresh>(
+        filter = { it.key == "hot" }
+    ) {
+        if (!isLoading) {
+            manualRefreshing = true
+            viewModel.send(HotUiIntent.Load)
+        }
+    }
     val topicList by viewModel.uiState.collectPartialAsState(
         prop1 = HotUiState::topicList,
         initial = emptyList()
@@ -436,6 +445,7 @@ fun HotPage(
             modifier = Modifier.align(Alignment.TopCenter),
             backgroundColor = ExtendedTheme.colors.pullRefreshIndicator,
             contentColor = ExtendedTheme.colors.onPrimary,
+            showOnProgrammaticRefresh = manualRefreshing,
         )
     }
 }
