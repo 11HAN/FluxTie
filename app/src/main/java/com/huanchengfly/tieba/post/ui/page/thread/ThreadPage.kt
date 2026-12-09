@@ -1643,7 +1643,7 @@ fun ThreadPage(
                         ) {
                             MyLazyColumn(
                                 state = lazyListState,
-                                verticalArrangement = Arrangement.spacedBy(12.dp),
+                                verticalArrangement = Arrangement.spacedBy(6.dp),
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 item(key = "FirstPost") {
@@ -1919,7 +1919,7 @@ fun ThreadPage(
                                     item(key = "FloorSkeletons") {
                                         Container {
                                             Column(
-                                                verticalArrangement = Arrangement.spacedBy(12.dp)
+                                                verticalArrangement = Arrangement.spacedBy(6.dp)
                                             ) {
                                                 repeat(3) {
                                                     PostSkeletonCard()
@@ -2141,10 +2141,6 @@ fun PostCard(
     val account = LocalAccount.current
     val coroutineScope = rememberCoroutineScope()
     val post = remember(postHolder) { postHolder.get() }
-    val hasPadding = remember(key1 = postHolder, key2 = immersiveMode) {
-        postHolder.get { floor > 1 } && !immersiveMode
-    }
-    val paddingModifier = Modifier.padding(start = if (hasPadding) Sizes.Small + 8.dp else 0.dp)
     val author = postHolder.get { author!! }
     val showTitle = remember(postHolder) {
         post.title.isNotBlank() && post.floor <= 1 && post.is_ntitle != 1
@@ -2286,8 +2282,7 @@ fun PostCard(
                 content = {
                     Column(
                         verticalArrangement = Arrangement.spacedBy(8.dp),
-                        modifier = paddingModifier
-                            .fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth()
                     ) {
                         if (showTitle) {
                             Text(
@@ -2330,7 +2325,6 @@ fun PostCard(
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .then(paddingModifier)
                                 .clip(RoundedCornerShape(6.dp))
                                 .background(ExtendedTheme.colors.floorCard)
                                 .padding(vertical = 12.dp),

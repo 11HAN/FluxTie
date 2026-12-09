@@ -90,7 +90,7 @@ fun ThreadPageSkeleton(modifier: Modifier = Modifier) {
         modifier = modifier
             .fillMaxWidth()
             .padding(top = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
         Card(
             header = { UserHeaderPlaceholder(avatarSize = Sizes.Small) },

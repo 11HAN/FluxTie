@@ -721,7 +721,7 @@ private fun SubPostItem(
                 Column(
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                     modifier = Modifier
-                        .padding(top = 8.dp, start = Sizes.Small + 8.dp)
+                        .padding(top = 8.dp)
                         .fillMaxWidth()
                 ) {
                     contentRenders.fastForEach { it.Render() }
