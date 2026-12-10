@@ -370,53 +370,49 @@ fun HotPage(
                         key = { _, item -> "Thread_${item.get { threadId }}" }
                     ) { index, item ->
                         Container {
-                            Column(
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                            FeedCard(
+                                item = item,
+                                onClick = {
+                                    navigator.navigate(
+                                        ThreadPageDestination(
+                                            threadId = it.id,
+                                            threadInfo = it
+                                        )
+                                    )
+                                },
+                                onClickReply = {
+                                    navigator.navigate(
+                                        ThreadPageDestination(
+                                            threadId = it.id,
+                                            scrollToReply = true
+                                        )
+                                    )
+                                },
+                                onAgree = {
+                                    viewModel.send(
+                                        HotUiIntent.Agree(
+                                            threadId = it.threadId,
+                                            postId = it.firstPostId,
+                                            hasAgree = it.hasAgree
+                                        )
+                                    )
+                                },
+                                onClickForum = { navigator.navigate(ForumPageDestination(it.name)) },
+                                onClickUser = { navigator.navigate(UserProfilePageDestination(it.id)) },
                             ) {
-                                FeedCard(
-                                    item = item,
-                                    onClick = {
-                                        navigator.navigate(
-                                            ThreadPageDestination(
-                                                threadId = it.id,
-                                                threadInfo = it
-                                            )
-                                        )
-                                    },
-                                    onClickReply = {
-                                        navigator.navigate(
-                                            ThreadPageDestination(
-                                                threadId = it.id,
-                                                scrollToReply = true
-                                            )
-                                        )
-                                    },
-                                    onAgree = {
-                                        viewModel.send(
-                                            HotUiIntent.Agree(
-                                                threadId = it.threadId,
-                                                postId = it.firstPostId,
-                                                hasAgree = it.hasAgree
-                                            )
-                                        )
-                                    },
-                                    onClickForum = { navigator.navigate(ForumPageDestination(it.name)) },
-                                    onClickUser = { navigator.navigate(UserProfilePageDestination(it.id)) },
+                                Column(
+                                    horizontalAlignment = Alignment.End,
+                                    verticalArrangement = Arrangement.spacedBy(4.dp)
                                 ) {
-                                    Column(
-                                        horizontalAlignment = Alignment.End,
-                                        verticalArrangement = Arrangement.spacedBy(4.dp)
-                                    ) {
-                                        RankBadge(rank = index + 1)
-                                        Text(
-                                            text = stringResource(
-                                                id = R.string.hot_num,
-                                                item.get { hotNum }.getShortNumString()
-                                            ),
-                                            style = MaterialTheme.typography.caption,
-                                            color = ExtendedTheme.colors.textSecondary
-                                        )
-                                    }
+                                    RankBadge(rank = index + 1)
+                                    Text(
+                                        text = stringResource(
+                                            id = R.string.hot_num,
+                                            item.get { hotNum }.getShortNumString()
+                                        ),
+                                        style = MaterialTheme.typography.caption,
+                                        color = ExtendedTheme.colors.textSecondary
+                                    )
                                 }
                             }
                         }

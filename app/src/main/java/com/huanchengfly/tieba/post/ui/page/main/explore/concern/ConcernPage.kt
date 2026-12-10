@@ -114,42 +114,38 @@ fun ConcernPage(
                 ) { index, item ->
                     Container {
                         if (item.recommendType == 1) {
-                            Column(
-                                modifier = Modifier.padding(vertical = 6.dp)
-                            ) {
-                                FeedCard(
-                                    item = wrapImmutable(item.threadList!!),
-                                    onClick = {
-                                        navigator.navigate(
-                                            ThreadPageDestination(
-                                                it.threadId,
-                                                it.forumId,
-                                                threadInfo = it
-                                            )
+                            FeedCard(
+                                item = wrapImmutable(item.threadList!!),
+                                onClick = {
+                                    navigator.navigate(
+                                        ThreadPageDestination(
+                                            it.threadId,
+                                            it.forumId,
+                                            threadInfo = it
                                         )
-                                    },
-                                    onClickReply = {
-                                        navigator.navigate(
-                                            ThreadPageDestination(
-                                                it.threadId,
-                                                it.forumId,
-                                                scrollToReply = true
-                                            )
+                                    )
+                                },
+                                onClickReply = {
+                                    navigator.navigate(
+                                        ThreadPageDestination(
+                                            it.threadId,
+                                            it.forumId,
+                                            scrollToReply = true
                                         )
-                                    },
-                                    onAgree = {
-                                        viewModel.send(
-                                            ConcernUiIntent.Agree(
-                                                it.threadId,
-                                                it.firstPostId,
-                                                it.hasAgree
-                                            )
+                                    )
+                                },
+                                onAgree = {
+                                    viewModel.send(
+                                        ConcernUiIntent.Agree(
+                                            it.threadId,
+                                            it.firstPostId,
+                                            it.hasAgree
                                         )
-                                    },
-                                    onClickForum = { navigator.navigate(ForumPageDestination(it.name)) },
-                                    onClickUser = { navigator.navigate(UserProfilePageDestination(it.id)) },
-                                )
-                            }
+                                    )
+                                },
+                                onClickForum = { navigator.navigate(ForumPageDestination(it.name)) },
+                                onClickUser = { navigator.navigate(UserProfilePageDestination(it.id)) },
+                            )
                         } else {
                             Box {}
                         }
