@@ -96,9 +96,17 @@ import com.ramcosta.composedestinations.annotation.Destination
 fun HotPage(
     viewModel: HotViewModel = pageViewModel()
 ) {
+    val accountUid = com.huanchengfly.tieba.post.utils.AccountUtil.LocalAccount.current?.uid
     LazyLoad(loaded = viewModel.initialized) {
+        viewModel.loadedAccountUid = accountUid
         viewModel.send(HotUiIntent.Load)
         viewModel.initialized = true
+    }
+    LaunchedEffect(accountUid) {
+        if (viewModel.initialized && viewModel.loadedAccountUid != accountUid) {
+            viewModel.loadedAccountUid = accountUid
+            viewModel.send(HotUiIntent.Load)
+        }
     }
     val navigator = LocalNavigator.current
     val isLoading by viewModel.uiState.collectPartialAsState(

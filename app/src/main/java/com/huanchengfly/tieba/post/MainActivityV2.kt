@@ -84,6 +84,7 @@ import com.stoyanvuchev.systemuibarstweaker.SystemUIBarsTweaker
 import com.huanchengfly.tieba.post.api.retrofit.exception.getErrorMessage
 import com.huanchengfly.tieba.post.arch.BaseComposeActivity
 import com.huanchengfly.tieba.post.arch.GlobalEvent
+import com.huanchengfly.tieba.post.arch.GlobalEventFlow
 import com.huanchengfly.tieba.post.arch.emitGlobalEvent
 import com.huanchengfly.tieba.post.arch.onGlobalEvent
 import com.huanchengfly.tieba.post.components.ClipBoardForumLink
@@ -427,16 +428,12 @@ class MainActivityV2 : BaseComposeActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        com.huanchengfly.tieba.post.ui.widgets.compose.SplashState.resetForLaunch()
         val splashScreen = installSplashScreen()
         splashScreen.setOnExitAnimationListener { splashScreenViewProvider ->
             com.huanchengfly.tieba.post.ui.widgets.compose.SplashState.markSystemSplashDismissed()
-            splashScreenViewProvider.view.animate()
-                .alpha(0f)
-                .setDuration(240L)
-                .withEndAction {
-                    splashScreenViewProvider.remove()
-                }
-                .start()
+            // 立即移除系统静态启动窗，零延迟无缝交接给 Compose AppSplashOverlay 播放当前所选图标的专属动画
+            splashScreenViewProvider.remove()
         }
         super.onCreate(savedInstanceState)
         StartupMetrics.mark("activity_created")
@@ -464,6 +461,13 @@ class MainActivityV2 : BaseComposeActivity() {
         super.onCreateContent(systemUiController)
         fetchAccount()
         initAutoSign()
+        lifecycleScope.launch {
+            GlobalEventFlow.collect { event ->
+                if (event is GlobalEvent.AccountSwitched) {
+                    fetchAccount()
+                }
+            }
+        }
     }
 
     override fun onDestroy() {
